@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#00556e">
+<title>Métro Paris — Trouvez toutes les stations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="mobile/icons/icon-192.png">
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <header>
+      <h1><span class="logo">M</span>Métro Paris</h1>
+      <div class="statChips">
+        <span class="chip">🚉 <span id="counter">0 / 0</span></span>
+        <span class="chip" id="clock">⏱ 00:00</span>
+      </div>
+      <div id="progressWrap">
+        <div id="progressBar"><div id="progressFill"></div></div>
+      </div>
+    </header>
+    <div id="panelScroll">
+      <section>
+        <div class="sectionTitle">Mode de jeu</div>
+        <div id="modes">
+          <button class="modeBtn active" data-mode="defi"><span class="mIcon">🔎</span><span class="mName">Défi complet</span><span class="mDesc">Trouvez toutes les stations à la barre de recherche</span></button>
+          <button class="modeBtn" data-mode="ligne"><span class="mIcon">🚇</span><span class="mName">Par ligne</span><span class="mDesc">Complétez une ligne à la fois</span></button>
+          <button class="modeBtn" data-mode="libre"><span class="mIcon">📍</span><span class="mName">Placement libre</span><span class="mDesc">Touchez la carte pour révéler la station la plus proche</span></button>
+          <button class="modeBtn" data-mode="chrono"><span class="mIcon">⏱️</span><span class="mName">Chrono 10 min</span><span class="mDesc">Un maximum de stations en temps limité</span></button>
+        </div>
+      </section>
+      <section id="ligneSection">
+        <div class="sectionTitle">Choisissez une ligne</div>
+        <div id="lineChips"></div>
+      </section>
+      <section>
+        <div class="sectionTitle">Barre de recherche</div>
+        <div id="searchWrap">
+          <input id="searchInput" type="text" placeholder="Tapez le nom d'une station…" autocomplete="off" spellcheck="false">
+          <span id="searchIcon">🔍</span>
+          <ul id="suggest"></ul>
+        </div>
+        <div id="feedback"></div>
+      </section>
+      <section class="btnRow">
+        <button class="btn" id="hintBtn">💡 Indice</button>
+        <button class="btn warn" id="resetBtn">↺ Réinitialiser</button>
+      </section>
+      <section class="options">
+        <div class="sectionTitle">Affichage</div>
+        <label><input type="checkbox" id="optTracks" checked> Tracés des lignes</label>
+        <label><input type="checkbox" id="optNames" checked> Noms des stations trouvées</label>
+        <label><input type="checkbox" id="optSlots"> Emplacements vides des stations manquantes</label>
+      </section>
+      <section>
+        <div class="sectionTitle">Stations trouvées</div>
+        <div id="foundList"></div>
+      </section>
+    </div>
+    <footer>Données : Gares &amp; stations d'Île-de-France (IDFM) — fond de carte © OpenStreetMap · CARTO</footer>
+  </aside>
+
+  <main id="mapArea">
+    <div id="map"></div>
+    <div id="mapHint"></div>
+    <div id="toast"></div>
+    <button id="panelToggle" aria-label="Menu">☰</button>
+    <div id="panelBackdrop"></div>
+    <div id="winOverlay">
+      <div id="winCard">
+        <h2 id="winTitle">🎉 Bravo !</h2>
+        <div id="winStats"></div>
+        <button class="btn" id="winClose">Continuer</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>startApp();</script>
+</body>
+</html>
