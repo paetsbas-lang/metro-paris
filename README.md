@@ -47,7 +47,9 @@ L'app s'installe alors comme une application native (plein écran, icône, hors-
   approximatives à ~100 m.
 - Tracés : géométries OpenStreetMap (via le projet open-source *les-stations-de-metro*) ;
   tracés M6, M7b, M8, M13 et prolongements récents reconstruits par chaînage des stations.
-- Fond de carte : © OpenStreetMap · CARTO (dark). Polices : Inter / Outfit (Google Fonts).
+- Fond de plan : **dessiné localement** (Seine, îles, bois, labels) — aucune tuile externe,
+  aucune clé API, fonctionne intégralement hors-ligne.
+- Polices : Inter / Outfit (Google Fonts, avec repli système hors-ligne).
 
 ## Structure
 

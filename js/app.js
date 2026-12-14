@@ -34,9 +34,26 @@ const state = {
 };
 
 /* ================= CARTE ================= */
-const map = L.map("map",{zoomControl:true,attributionControl:false}).setView([48.862,2.352],12);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd"}).addTo(map);
-L.control.attribution({prefix:false,position:"bottomright"}).addAttribution("© OpenStreetMap · CARTO").addTo(map);
+const map = L.map("map",{zoomControl:true,minZoom:11,maxZoom:17,maxBounds:[[48.74,2.13],[49.04,2.63]],maxBoundsViscosity:.8}).setView([48.862,2.352],12);
+
+/* Plan de fond dessiné localement : aucune tuile externe, aucune clé API, hors-ligne.
+   Seine, îles et bois stylisés à la manière du plan officiel du réseau. */
+const SEINE = [[2.415,48.821],[2.403,48.824],[2.390,48.830],[2.378,48.835],[2.368,48.842],[2.360,48.849],[2.355,48.852],[2.348,48.854],[2.342,48.855],[2.334,48.858],[2.327,48.861],[2.318,48.863],[2.308,48.863],[2.300,48.862],[2.294,48.861],[2.287,48.857],[2.279,48.849],[2.272,48.842],[2.268,48.834],[2.265,48.828],[2.256,48.826],[2.246,48.830],[2.240,48.838],[2.240,48.848],[2.245,48.858],[2.252,48.866],[2.258,48.876],[2.262,48.884],[2.272,48.890],[2.288,48.895],[2.302,48.899],[2.318,48.901],[2.336,48.908],[2.352,48.914],[2.362,48.922]].map(([lon,lat])=>[lat,lon]);
+L.polyline(SEINE,{color:"#1d3a5f",weight:30,opacity:.55,lineCap:"round",lineJoin:"round",interactive:false}).addTo(map);
+L.polyline(SEINE,{color:"#2c567f",weight:14,opacity:.75,lineCap:"round",lineJoin:"round",interactive:false}).addTo(map);
+L.polygon([[48.8558,2.3460],[48.8550,2.3495],[48.8535,2.3480],[48.8542,2.3452]],{color:"#0a0f1a",fillColor:"#0a0f1a",fillOpacity:1,stroke:false,interactive:false}).addTo(map);
+L.polygon([[48.8520,2.3510],[48.8525,2.3560],[48.8505,2.3550],[48.8498,2.3512]],{color:"#0a0f1a",fillColor:"#0a0f1a",fillOpacity:1,stroke:false,interactive:false}).addTo(map);
+L.circle([48.8615,2.2465],{radius:1350,color:"none",fillColor:"#0d211a",fillOpacity:.9,stroke:false,interactive:false}).addTo(map);
+L.circle([48.8310,2.4415],{radius:1150,color:"none",fillColor:"#0d211a",fillOpacity:.9,stroke:false,interactive:false}).addTo(map);
+function planLabel(txt,lat,lon,cls){
+  L.marker([lat,lon],{icon:L.divIcon({className:"mapLabelWrap",html:'<span class="mapLabel '+cls+'">'+txt+"</span>",iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(map);
+}
+planLabel("Paris",48.8580,2.3330,"");
+planLabel("La Seine",48.8470,2.3990,"river");
+planLabel("La Seine",48.8830,2.2960,"river");
+planLabel("La Seine",48.9050,2.3460,"river");
+planLabel("Bois de Boulogne",48.8620,2.2465,"green");
+planLabel("Bois de Vincennes",48.8310,2.4410,"green");
 
 const trackLayer = L.layerGroup().addTo(map);
 const slotLayer  = L.layerGroup().addTo(map);

@@ -1,6 +1,6 @@
 "use strict";
 /* Service worker — Métro Paris (coque applicative hors-ligne) */
-const CACHE = "metroparis-v2";
+const CACHE = "metroparis-v3";
 const SHELL = [
   "./",
   "./index.html",
@@ -18,8 +18,6 @@ const SHELL = [
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
   "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap"
 ];
-const TILE_LIMIT = 200;
-
 self.addEventListener("install", e => {
   e.waitUntil(
     caches.open(CACHE)
@@ -36,30 +34,9 @@ self.addEventListener("activate", e => {
   );
 });
 
-async function trimCache(name, max){
-  const c = await caches.open(name);
-  const keys = await c.keys();
-  if(keys.length > max){
-    for(const k of keys.slice(0, keys.length - max)) await c.delete(k);
-  }
-}
-
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if(e.request.method !== "GET") return;
-
-  if(url.hostname.endsWith("basemaps.cartocdn.com")){
-    e.respondWith((async () => {
-      const c = await caches.open("metroparis-tiles");
-      const hit = await c.match(e.request);
-      const fetchPromise = fetch(e.request).then(r => {
-        if(r.ok){ c.put(e.request, r.clone()); trimCache("metroparis-tiles", TILE_LIMIT); }
-        return r;
-      }).catch(() => hit);
-      return hit || fetchPromise;
-    })());
-    return;
-  }
 
   e.respondWith((async () => {
     const cached = await caches.match(e.request);
