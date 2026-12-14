@@ -37,14 +37,20 @@ const state = {
 const map = L.map("map",{zoomControl:true,minZoom:11,maxZoom:17,maxBounds:[[48.74,2.13],[49.04,2.63]],maxBoundsViscosity:.8}).setView([48.862,2.352],12);
 
 /* Plan de fond dessiné localement : aucune tuile externe, aucune clé API, hors-ligne.
-   Seine, îles et bois stylisés à la manière du plan officiel du réseau. */
+   Seine, îles, bois et périphérique stylisés à la manière du plan officiel du réseau. */
+const BOULOGNE = [[48.8725,2.2330],[48.8770,2.2480],[48.8710,2.2620],[48.8580,2.2650],[48.8465,2.2575],[48.8420,2.2455],[48.8480,2.2345],[48.8600,2.2290]].map(([lat,lon])=>[lat,lon]);
+const VINCENNES = [[48.8420,2.4290],[48.8450,2.4445],[48.8360,2.4550],[48.8255,2.4520],[48.8215,2.4420],[48.8270,2.4320]].map(([lat,lon])=>[lat,lon]);
+for(const poly of [BOULOGNE,VINCENNES]){
+  L.polygon(poly,{color:"#153423",weight:1.5,fillColor:"#123023",fillOpacity:.85,interactive:false}).addTo(map);
+}
+const PERIPH = [[2.345,48.899],[2.322,48.902],[2.300,48.899],[2.287,48.888],[2.282,48.878],[2.274,48.871],[2.266,48.863],[2.262,48.852],[2.258,48.839],[2.266,48.834],[2.277,48.831],[2.288,48.829],[2.300,48.822],[2.325,48.820],[2.355,48.819],[2.375,48.824],[2.386,48.828],[2.398,48.834],[2.407,48.845],[2.411,48.852],[2.407,48.864],[2.400,48.873],[2.393,48.882],[2.385,48.890],[2.372,48.895],[2.360,48.898]].map(([lon,lat])=>[lat,lon]);
+L.polyline([...PERIPH,PERIPH[0]],{color:"#26354a",weight:2.5,opacity:.85,dashArray:"6 8",lineCap:"round",lineJoin:"round",interactive:false}).addTo(map);
 const SEINE = [[2.415,48.821],[2.403,48.824],[2.390,48.830],[2.378,48.835],[2.368,48.842],[2.360,48.849],[2.355,48.852],[2.348,48.854],[2.342,48.855],[2.334,48.858],[2.327,48.861],[2.318,48.863],[2.308,48.863],[2.300,48.862],[2.294,48.861],[2.287,48.857],[2.279,48.849],[2.272,48.842],[2.268,48.834],[2.265,48.828],[2.256,48.826],[2.246,48.830],[2.240,48.838],[2.240,48.848],[2.245,48.858],[2.252,48.866],[2.258,48.876],[2.262,48.884],[2.272,48.890],[2.288,48.895],[2.302,48.899],[2.318,48.901],[2.336,48.908],[2.352,48.914],[2.362,48.922]].map(([lon,lat])=>[lat,lon]);
-L.polyline(SEINE,{color:"#1d3a5f",weight:30,opacity:.55,lineCap:"round",lineJoin:"round",interactive:false}).addTo(map);
-L.polyline(SEINE,{color:"#2c567f",weight:14,opacity:.75,lineCap:"round",lineJoin:"round",interactive:false}).addTo(map);
+L.polyline(SEINE,{color:"#13253f",weight:36,opacity:.9,lineCap:"round",lineJoin:"round",interactive:false}).addTo(map);
+L.polyline(SEINE,{color:"#1e4062",weight:24,opacity:.95,lineCap:"round",lineJoin:"round",interactive:false}).addTo(map);
+L.polyline(SEINE,{color:"#2f5d8f",weight:9,opacity:.8,lineCap:"round",lineJoin:"round",interactive:false}).addTo(map);
 L.polygon([[48.8558,2.3460],[48.8550,2.3495],[48.8535,2.3480],[48.8542,2.3452]],{color:"#0a0f1a",fillColor:"#0a0f1a",fillOpacity:1,stroke:false,interactive:false}).addTo(map);
 L.polygon([[48.8520,2.3510],[48.8525,2.3560],[48.8505,2.3550],[48.8498,2.3512]],{color:"#0a0f1a",fillColor:"#0a0f1a",fillOpacity:1,stroke:false,interactive:false}).addTo(map);
-L.circle([48.8615,2.2465],{radius:1350,color:"none",fillColor:"#0d211a",fillOpacity:.9,stroke:false,interactive:false}).addTo(map);
-L.circle([48.8310,2.4415],{radius:1150,color:"none",fillColor:"#0d211a",fillOpacity:.9,stroke:false,interactive:false}).addTo(map);
 function planLabel(txt,lat,lon,cls){
   L.marker([lat,lon],{icon:L.divIcon({className:"mapLabelWrap",html:'<span class="mapLabel '+cls+'">'+txt+"</span>",iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(map);
 }
@@ -64,8 +70,10 @@ const fxLayer    = L.layerGroup().addTo(map);
 for(const [line,segs] of Object.entries(TRACKS)){
   for(const seg of segs){
     const pts = seg.map(([lon,lat])=>[lat,lon]);
-    L.polyline(pts,{color:"#04070d",weight:7,opacity:.5,lineCap:"round",lineJoin:"round",interactive:false}).addTo(trackLayer);
-    L.polyline(pts,{color:LINE_COLORS[line]||"#888",weight:3.5,opacity:.85,lineCap:"round",lineJoin:"round",interactive:false}).addTo(trackLayer);
+    L.polyline(pts,{color:"#04070d",weight:8,opacity:.55,lineCap:"round",lineJoin:"round",interactive:false}).addTo(trackLayer);
+    const core = L.polyline(pts,{color:LINE_COLORS[line]||"#888",weight:3.8,opacity:.95,lineCap:"round",lineJoin:"round",interactive:false}).addTo(trackLayer);
+    const cel = core.getElement();
+    if(cel) cel.style.filter = "drop-shadow(0 0 3px "+(LINE_COLORS[line]||"#888")+")";
   }
 }
 
@@ -81,16 +89,26 @@ function lineOf(s){ return s.lines.find(l=>state.mode==="ligne"?l===state.line:l
 const markers = new Map();
 function makeMarker(s,reveal){
   const color = LINE_COLORS[lineOf(s)]||"#38bdf8";
-  const m = L.circleMarker([s.lat,s.lon],{radius:6.5,color:"#eaf6ff",weight:2.4,fillColor:color,fillOpacity:1});
-  m.bindTooltip(s.name,{permanent:state.opts.names,direction:"top",className:"stnTip",offset:[0,-7]});
+  const inter = s.lines.length>1;
+  const m = L.circleMarker([s.lat,s.lon],{radius:inter?8:6,color:"#eaf6ff",weight:inter?2.8:2.2,fillColor:color,fillOpacity:1});
+  m.bindTooltip(s.name,{permanent:false,direction:"top",className:"stnTip",offset:[0,-8]});
   m.on("click",()=>{ map.flyTo([s.lat,s.lon],Math.max(map.getZoom(),14),{duration:.6}); });
   m.addTo(foundLayer);
   const el = m.getElement();
   if(el){ el.classList.add("pop"); el.style.filter = "drop-shadow(0 0 5px "+color+")"; }
   if(reveal) m.openTooltip();
+  m._stn = s;
   markers.set(s.name,m);
   return m;
 }
+function applyNameVisibility(){
+  const show = state.opts.names && map.getZoom()>=14;
+  for(const [,m] of markers){
+    m.unbindTooltip();
+    m.bindTooltip(m._stn.name,{permanent:show,direction:"top",className:"stnTip",offset:[0,-8]});
+  }
+}
+map.on("zoomend",applyNameVisibility);
 function makeSlot(s){
   const color = LINE_COLORS[lineOf(s)]||"#888";
   const m = L.circleMarker([s.lat,s.lon],{radius:5,color,weight:1.6,fillColor:color,fillOpacity:.08,dashArray:"3 3"});
@@ -121,6 +139,7 @@ function render(){
   $("counter").textContent = f+" / "+t.length;
   $("progressFill").style.width = t.length?(100*f/t.length)+"%":"0%";
   renderLineChips(); renderFoundList();
+  applyNameVisibility();
   $("mapHint").textContent = MODE_HINTS[state.mode];
   $("ligneSection").classList.toggle("visible",state.mode==="ligne");
 }
@@ -195,7 +214,7 @@ function accept(s){
   }
   feedback("✔ "+s.name+" — ligne"+(s.lines.length>1?"s ":" ")+s.lines.map(l=>l.replace("M","")).join(", "),"ok");
   $("searchInput").value=""; $("suggest").style.display="none";
-  map.flyTo([s.lat,s.lon],Math.max(map.getZoom(),13),{duration:.7});
+  map.flyTo([s.lat,s.lon],Math.max(map.getZoom(),14),{duration:.7});
   render(); persist();
   if(targets().every(x=>foundSet().has(x.name))) win();
 }

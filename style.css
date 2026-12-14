@@ -96,7 +96,8 @@ footer{padding:10px 18px;border-top:1px solid var(--line);font-size:.66rem;color
 
 /* ---------- Carte ---------- */
 #mapArea{flex:1;position:relative}
-#map{position:absolute;inset:0;background:#0a0f1a}
+#map{position:absolute;inset:0;background:radial-gradient(120% 120% at 50% 38%,#0d1524 0%,#0a0f1a 60%,#070b12 100%)}
+#map::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:800;background:radial-gradient(115% 115% at 50% 38%,transparent 58%,rgba(2,6,18,.45) 100%)}
 #mapHint{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(10,15,26,.75);backdrop-filter:blur(10px);border:1px solid var(--line);color:var(--ink);padding:8px 16px;border-radius:999px;font-size:.8rem;z-index:1000;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 #toast{position:absolute;top:56px;left:50%;transform:translateX(-50%) translateY(-8px);background:rgba(10,15,26,.88);backdrop-filter:blur(12px);border:1px solid var(--line);color:#fff;padding:11px 20px;border-radius:13px;font-size:.9rem;font-weight:600;z-index:1100;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center;box-shadow:var(--shadow)}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}

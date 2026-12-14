@@ -1,6 +1,6 @@
 "use strict";
 /* Service worker — Métro Paris (coque applicative hors-ligne) */
-const CACHE = "metroparis-v3";
+const CACHE = "metroparis-v4";
 const SHELL = [
   "./",
   "./index.html",
